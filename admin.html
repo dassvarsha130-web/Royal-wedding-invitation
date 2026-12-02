@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#3b0915">
+<title>Wedding Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--wine:#4b0c1b;--wine2:#741b32;--gold:#c6a15b;--cream:#fbf7ef;--ink:#30272a;--muted:#776c6d;--line:#e9dfd5;--green:#286a45;--red:#a12d3c}
+*{box-sizing:border-box}body{margin:0;background:#f2ece5;color:var(--ink);font:15px 'DM Sans',sans-serif}
+.wrap{max-width:980px;margin:auto;padding:22px 16px 42px}.brand{font:500 12px Cinzel;letter-spacing:.2em;color:var(--gold);text-transform:uppercase}
+h1,h2,h3{font-family:Cinzel,serif;font-weight:500}h1{font-size:25px;margin:8px 0}h2{font-size:17px;color:var(--wine2);margin:0 0 15px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 8px 24px #31101a08}
+.top{background:linear-gradient(125deg,#3b0915,#741b32);color:white;border:0}.top h1{color:#fff}.top p{color:#f0dfe2;margin:5px 0 0}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:12px 0 5px}
+input,textarea,select{width:100%;border:1px solid #d9d0c8;border-radius:9px;padding:11px 12px;background:#fff;color:var(--ink);font:inherit;min-width:0}
+input:focus,textarea:focus,select:focus{outline:2px solid #c6a15b66;border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.full{grid-column:1/-1}
+button,.button{border:0;border-radius:9px;padding:11px 15px;background:var(--wine2);color:white;font:600 13px 'DM Sans';cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+button.secondary{background:#eee7df;color:var(--ink)}button.gold{background:var(--gold);color:#2e1c14}button.danger{background:#a12d3c}
+button:disabled{opacity:.5;cursor:wait}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.event{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;background:#fffdfa}
+.event-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.event-head strong{font:500 13px Cinzel;color:var(--wine2)}
+.event-tools{display:flex;gap:5px}.event-tools button{padding:6px 9px}
+.photo{display:inline-block;position:relative;margin:5px}.photo img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.photo button{position:absolute;top:2px;right:2px;padding:2px 7px;border-radius:20px}
+.sticky{position:sticky;bottom:10px;background:#fffefaed;backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;gap:8px;flex-wrap:wrap;box-shadow:0 8px 30px #2d10151c;z-index:5}
+#status{font-size:13px;color:var(--green);flex:1 1 100%;min-height:18px}.hint{font-size:12px;color:var(--muted);line-height:1.5}.rsvp{border:1px solid var(--line);border-radius:10px;padding:12px;margin:9px 0}.pill{font-size:11px;padding:4px 8px;border-radius:30px;background:#e7f2e9;color:var(--green)}.pill.no{background:#f8e8e9;color:var(--red)}
+[hidden]{display:none!important}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.card{padding:16px}.wrap{padding:14px 12px 35px}.sticky button{flex:1}.event-head{align-items:flex-start}}
+</style>
+</head>
+<body><main class="wrap">
+<section id="login" class="card top">
+ <div class="brand">The wedding collection</div><h1>Welcome back</h1><p>Sign in to manage your invitation.</p>
+ <form id="loginForm"><label style="color:#f1dfe2">Username</label><input id="username" autocomplete="username" required>
+ <label style="color:#f1dfe2">Password</label><input id="password" type="password" autocomplete="current-password" required>
+ <p><button class="gold" type="submit">Sign in to dashboard</button></p><p id="loginError" role="alert"></p></form>
+</section>
+<div id="dashboard" hidden>
+ <section class="card top"><div class="brand">Private dashboard</div><div class="event-head"><div><h1>Wedding invitation manager</h1><p>Edit your details, preview, then publish for guests.</p></div><button class="secondary" id="logout">Log out</button></div></section>
+ <section class="card"><h2>01 · Couple & invitation</h2><div class="grid">
+  <div><label>Name 1</label><input id="a" maxlength="60"></div><div><label>Name 2</label><input id="b" maxlength="60"></div>
+  <div><label>Monogram / initials</label><input id="mono" maxlength="8" placeholder="A & M"></div>
+  <div><label>Main wedding date & time (India time)</label><input id="date" type="datetime-local"></div>
+  <div class="full"><label>Invitation message</label><textarea id="msg" rows="3" maxlength="800"></textarea></div>
+  <div class="full"><label>Custom music URL (optional)</label><input id="music" type="url" placeholder="https://.../song.mp3"><p class="hint">Use an HTTPS MP3 file you have permission to use. Leave blank for the built-in instrumental.</p></div>
+ </div></section>
+ <section class="card"><h2>02 · Celebrations & venues</h2><div id="events"></div><button class="secondary" id="addEvent" type="button">＋ Add celebration</button></section>
+ <section class="card"><h2>03 · Photo gallery</h2><div id="photos"></div><label>Add photos (up to 12)</label><input id="photoInput" type="file" accept="image/*" multiple><p class="hint">Images are resized in your browser before saving. Keep the total upload modest for reliable hosting.</p></section>
+ <section class="card"><div class="event-head"><div><h2 style="margin:0">04 · Guest RSVPs</h2><p class="hint">Guest responses submitted through the public invitation appear here.</p></div><button class="secondary" id="refreshRsvps" type="button">Refresh</button></div><div id="rsvpSummary" class="hint"></div><div id="rsvps"></div></section>
+ <div class="sticky"><div id="status" role="status"></div><button class="secondary" id="save" type="button">Save draft</button><button class="secondary" id="preview" type="button">Preview</button><button class="gold" id="publish" type="button">Publish invitation</button></div>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s);let csrf='',data=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(path,method='GET',body){const res=await fetch(path,{method,credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF':csrf},body:body===undefined?undefined:JSON.stringify(body)});const json=await res.json().catch(()=>({}));if(!res.ok)throw Error(json.error||`Request failed (${res.status})`);return json}
+function status(msg,bad=false){$('#status').textContent=msg;$('#status').style.color=bad?'#a12d3c':'#286a45'}
+async function enter(){data=await api('/api/admin/draft');$('#login').hidden=true;$('#dashboard').hidden=false;['a','b','mono','date','msg','music'].forEach(k=>$('#'+k).value=data[k]||'');drawEvents();drawPhotos();loadRsvps()}
+function drawEvents(){$('#events').innerHTML=(data.events||[]).map((e,i)=>`<article class="event" data-index="${i}">
+ <div class="event-head"><strong>CELEBRATION ${i+1}</strong><div class="event-tools"><button class="secondary" data-action="up" type="button" aria-label="Move up">↑</button><button class="secondary" data-action="down" type="button" aria-label="Move down">↓</button><button class="danger" data-action="delete" type="button" aria-label="Delete event">×</button></div></div>
+ <div class="grid"><div><label>Event name</label><input data-field="name" value="${esc(e.name)}" maxlength="300"></div><div><label>Date & time (India time)</label><input data-field="dt" type="datetime-local" value="${esc(e.dt)}"></div>
+ <div><label>Venue name</label><input data-field="venue" value="${esc(e.venue)}" maxlength="300"></div><div><label>Address</label><input data-field="address" value="${esc(e.address)}" maxlength="300"></div>
+ <div class="full"><label>Google Maps link (optional)</label><input data-field="map" type="url" value="${esc(e.map)}" placeholder="https://maps.google.com/..."></div><div class="full"><label>Dress code</label><input data-field="dress" value="${esc(e.dress)}" maxlength="300"></div></div></article>`).join('')}
+function drawPhotos(){$('#photos').innerHTML=(data.photos||[]).map((src,i)=>`<span class="photo"><img src="${src}" alt="Gallery photo ${i+1}"><button type="button" data-photo="${i}" aria-label="Remove photo">×</button></span>`).join('')||'<p class="hint">No photos added yet.</p>'}
+['a','b','mono','date','msg','music'].forEach(k=>$('#'+k).addEventListener('input',e=>data[k]=e.target.value));
+$('#events').addEventListener('input',e=>{const card=e.target.closest('[data-index]');if(card&&e.target.dataset.field)data.events[+card.dataset.index][e.target.dataset.field]=e.target.value});
+$('#events').addEventListener('click',e=>{const action=e.target.dataset.action;if(!action)return;const i=+e.target.closest('[data-index]').dataset.index;if(action==='delete'){if(confirm('Delete this celebration?'))data.events.splice(i,1)}if(action==='up'&&i>0)[data.events[i-1],data.events[i]]=[data.events[i],data.events[i-1]];if(action==='down'&&i<data.events.length-1)[data.events[i+1],data.events[i]]=[data.events[i],data.events[i+1]];drawEvents()});
+$('#addEvent').onclick=()=>{data.events.push({id:'event-'+Date.now(),name:'',dt:'',venue:'',address:'',map:'',dress:''});drawEvents()};
+$('#photos').onclick=e=>{if(e.target.dataset.photo!==undefined){data.photos.splice(+e.target.dataset.photo,1);drawPhotos()}};
+function resizeImage(file){return new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const scale=Math.min(1,900/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);resolve(canvas.toDataURL('image/jpeg',.7))};img.onerror=()=>{URL.revokeObjectURL(url);reject(Error('Could not read '+file.name))};img.src=url})}
+$('#photoInput').onchange=async e=>{const files=[...e.target.files];for(const file of files){if(data.photos.length>=12)break;try{data.photos.push(await resizeImage(file))}catch(err){status(err.message,true)}}e.target.value='';drawPhotos()};
+async function saveDraft(){await api('/api/admin/draft','PUT',data);status('Draft saved. Guests will not see it until you publish.')}
+$('#save').onclick=async()=>{try{await saveDraft()}catch(e){status(e.message,true)}};
+$('#preview').onclick=async()=>{try{await saveDraft();window.open('/?preview=1','_blank','noopener')}catch(e){status(e.message,true)}};
+$('#publish').onclick=async()=>{if(!confirm('Publish these changes for all guests?'))return;try{await saveDraft();await api('/api/admin/publish','POST',{});status('Published successfully. Guests can now see the latest invitation.')}catch(e){status(e.message,true)}};
+async function loadRsvps(){try{const rows=await api('/api/admin/rsvps');const yes=rows.filter(x=>x.attending==='yes');$('#rsvpSummary').textContent=`${rows.length} response(s) · ${yes.length} attending · ${rows.length-yes.length} unable to attend · ${yes.reduce((n,x)=>n+x.guests,0)} expected guest(s)`;$('#rsvps').innerHTML=rows.map(r=>`<div class="rsvp"><div class="event-head"><strong>${esc(r.name)}</strong><span class="pill ${r.attending==='no'?'no':''}">${r.attending==='yes'?'Attending':'Not attending'}</span></div><p class="hint">${r.attending==='yes'?`${r.guests} guest(s)`:'Declined'}${r.contact?' · '+esc(r.contact):''} · ${new Date(r.created*1000).toLocaleString('en-IN')}</p>${r.note?`<p>${esc(r.note)}</p>`:''}<button class="secondary" data-delete-rsvp="${esc(r.id)}" type="button">Remove response</button></div>`).join('')||'<p class="hint">No guest responses yet.</p>'}catch(e){$('#rsvps').textContent=e.message}}
+$('#refreshRsvps').onclick=loadRsvps;
+$('#rsvps').onclick=async e=>{const id=e.target.dataset.deleteRsvp;if(!id)return;if(!confirm('Remove this RSVP response?'))return;try{await api('/api/admin/rsvps/delete','POST',{id});loadRsvps()}catch(err){status(err.message,true)}};
+$('#logout').onclick=async()=>{try{await api('/api/logout','POST',{})}finally{location.reload()}};
+$('#loginForm').onsubmit=async e=>{e.preventDefault();$('#loginError').textContent='';try{const result=await api('/api/login','POST',{username:$('#username').value,password:$('#password').value});csrf=result.csrf;$('#password').value='';await enter()}catch(err){$('#loginError').textContent=err.message}};
+api('/api/admin/me').then(x=>{csrf=x.csrf;return enter()}).catch(()=>{});
+</script></body></html>
